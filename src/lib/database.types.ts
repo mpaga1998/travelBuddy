@@ -242,6 +242,63 @@ export type Database = {
           },
         ]
       }
+      notification_settings: {
+        Row: {
+          push_bookmark: boolean
+          push_comment: boolean
+          push_follow: boolean
+          push_like: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          push_bookmark?: boolean
+          push_comment?: boolean
+          push_follow?: boolean
+          push_like?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          push_bookmark?: boolean
+          push_comment?: boolean
+          push_follow?: boolean
+          push_like?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       pin_bookmarks: {
         Row: {
           created_at: string | null
@@ -571,6 +628,7 @@ export type Database = {
           created_at: string
           id: string
           lat: number
+          list_id: string | null
           lng: number
           note: string | null
           pin_id: string | null
@@ -588,6 +646,7 @@ export type Database = {
           created_at?: string
           id?: string
           lat: number
+          list_id?: string | null
           lng: number
           note?: string | null
           pin_id?: string | null
@@ -605,6 +664,7 @@ export type Database = {
           created_at?: string
           id?: string
           lat?: number
+          list_id?: string | null
           lng?: number
           note?: string | null
           pin_id?: string | null
@@ -617,10 +677,111 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "saved_places_list_id_fkey"
+            columns: ["list_id"]
+            isOneToOne: false
+            referencedRelation: "trip_lists"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "saved_places_pin_id_fkey"
             columns: ["pin_id"]
             isOneToOne: false
             referencedRelation: "pins"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_lists: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        Insert: {
+          blocked_id: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      content_reports: {
+        Row: {
+          comment_id: string | null
+          created_at: string
+          id: string
+          profile_id: string | null
+          reason: string
+          reporter_id: string
+          resolved_at: string | null
+          target_type: string
+        }
+        Insert: {
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          profile_id?: string | null
+          reason: string
+          reporter_id?: string
+          resolved_at?: string | null
+          target_type: string
+        }
+        Update: {
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          profile_id?: string | null
+          reason?: string
+          reporter_id?: string
+          resolved_at?: string | null
+          target_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_reports_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "pin_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_reports_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -645,6 +806,10 @@ export type Database = {
       }
     }
     Functions: {
+      save_push_subscription: {
+        Args: { p_endpoint: string; p_p256dh: string; p_auth: string; p_user_agent?: string }
+        Returns: undefined
+      }
       get_my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
